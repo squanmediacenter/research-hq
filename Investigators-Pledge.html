@@ -203,6 +203,26 @@
     </div>
   </header>
 
+  <style>
+/* ==== Case Files cross-tool nav (self-contained; own classes + literal colors) ==== */
+.aoi-nav{margin:0 0 24px}
+.aoi-nav-label{font-size:14px;color:#42506A;line-height:1.4;margin:0 0 10px}
+.aoi-nav-label b{color:#111A2B}
+.aoi-nav-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D6DDE8;border-radius:14px;overflow:hidden;background:#fff}
+.aoi-nav-cell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 12px;border-left:1px solid #D6DDE8;text-decoration:none}
+.aoi-nav-cell:first-child{border-left:none}
+.aoi-nav-cell .aoi-nicon{width:46px;height:46px;color:#0B7C8C}
+.aoi-nav-cell .aoi-nname{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;font-size:15px;color:#0a6b78;text-decoration:underline;text-underline-offset:3px}
+.aoi-nav-cell .aoi-ndesc{font-size:12.5px;color:#42506A;line-height:1.35}
+.aoi-nav-cell.current{background:#EAF5F7}
+.aoi-nav-cell.current .aoi-nname{text-decoration:none;color:#0B7C8C}
+.aoi-nav-cell:focus-visible{outline:2px solid #0B7C8C;outline-offset:2px}
+@media(max-width:640px){.aoi-nav-grid{grid-template-columns:repeat(2,1fr)}.aoi-nav-cell:nth-child(-n+2){border-bottom:1px solid #D6DDE8}.aoi-nav-cell:nth-child(3){border-left:none}}
+@media print{.aoi-nav{display:none!important}}
+</style>
+<div class="aoi-nav"><p class="aoi-nav-label"><b>The case files</b> — Jump between the tools anytime; your work follows you from one to the next.</p><div class="aoi-nav-grid"><div class="aoi-nav-cell current" aria-current="page"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M16 3l10 4v8c0 7-4.4 11.5-10 14-5.6-2.5-10-7-10-14V7z"/></g><circle cx="16" cy="15" r="6.5" fill="#fff"/><text x="16" y="19" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">1</text></svg><span class="aoi-nname">Investigator’s Pledge</span><span class="aoi-ndesc">Take the oath and commit to the Rules of Evidence.</span></div><a class="aoi-nav-cell" href="Question-Quest.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><circle cx="13.5" cy="13.5" r="8.5"/><line x1="19.5" y1="19.5" x2="28" y2="28" stroke-width="4" stroke-linecap="round"/></g><circle cx="23" cy="13.5" r="6.5" fill="#fff"/><text x="23" y="17.5" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">2</text></svg><span class="aoi-nname">Question Quest</span><span class="aoi-ndesc">Sharpen a hunch into a question worth investigating.</span></a><a class="aoi-nav-cell" href="Source-Hunt.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><rect x="6" y="4" width="15" height="19" rx="2"/><line x1="9.5" y1="9" x2="17.5" y2="9" stroke="#fff" stroke-width="1.6"/><line x1="9.5" y1="12.5" x2="17.5" y2="12.5" stroke="#fff" stroke-width="1.6"/><circle cx="21" cy="21" r="5.5"/><line x1="24.8" y1="24.8" x2="29" y2="29" stroke-width="3" stroke-linecap="round"/></g><circle cx="23" cy="21" r="6.5" fill="#fff"/><text x="23" y="25" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">3</text></svg><span class="aoi-nname">Source Hunt</span><span class="aoi-ndesc">Track down credible sources and legally get past the paywalls.</span></a><a class="aoi-nav-cell" href="AI-Deputy.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M 16 3 L 19 11.87 L 28.36 11.98 L 20.85 17.58 L 23.64 26.52 L 16 21.1 L 8.36 26.52 L 11.15 17.58 L 3.64 11.98 L 13 11.87 Z"/></g><circle cx="16" cy="15" r="6.5" fill="#fff"/><text x="16" y="19" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">4</text></svg><span class="aoi-nname">AI Deputy</span><span class="aoi-ndesc">Put the AI to work questioning your claim — not answering it for you.</span></a></div></div>
+
+
   <div class="print-head" id="printHead" aria-hidden="true"></div>
 
   <!-- ==== Reading options (UDL): text size, read-aloud speed, voice ==== -->
@@ -300,8 +320,8 @@
 (function(){
   var RULES=[
     {t:"Do my own thinking.",d:"I present only my own work and ideas."},
-    {t:"Show where every piece of evidence came from.",d:"I cite real sources \u2014 never invented, never one I didn\u2019t use."},
-    {t:"AI is off unless my teacher turns it on.",d:"Unless the assignment says otherwise, I don\u2019t use AI tools."},
+    {t:"Show where every piece of evidence came from.",d:"I cite real sources — never invented, never one I didn’t use."},
+    {t:"AI is off unless my teacher turns it on.",d:"Unless the assignment says otherwise, I don’t use AI tools."},
     {t:"If I use AI, I disclose it, cite it, and verify it.",d:"I log the tool, purpose, and date, and check it against real sources. AI is never a primary source."},
     {t:"AI is a deputy, not the detective.",d:"It can pressure-test my thinking, but its work is never mine to hand in."}
   ];
@@ -316,28 +336,28 @@
     order:["ib","ap","class"],
     tracks:{
       ib:{label:"IB", order:["dance","english","ess","ee","history","math","psych","spanish"], subjects:{
-        dance:{label:"Dance", badge:"IB \u2014 Dance Investigation"},
-        english:{label:"English Literature", badge:"IB English Lit \u2014 HL Essay"},
-        ess:{label:"Env. Science & Societies", badge:"IB ESS \u2014 Individual Investigation"},
-        ee:{label:"Extended Essay", badge:"IB \u2014 Extended Essay"},
-        history:{label:"History", badge:"IB History \u2014 Historical Investigation"},
-        math:{label:"Math (Analysis & Approaches)", badge:"IB Math AA \u2014 Exploration"},
-        psych:{label:"Psychology", badge:"IB Psychology \u2014 Internal Assessment"},
-        spanish:{label:"Spanish B", badge:"IB Spanish B \u2014 (oral IA; no paper)"}
+        dance:{label:"Dance", badge:"IB — Dance Investigation"},
+        english:{label:"English Literature", badge:"IB English Lit — HL Essay"},
+        ess:{label:"Env. Science & Societies", badge:"IB ESS — Individual Investigation"},
+        ee:{label:"Extended Essay", badge:"IB — Extended Essay"},
+        history:{label:"History", badge:"IB History — Historical Investigation"},
+        math:{label:"Math (Analysis & Approaches)", badge:"IB Math AA — Exploration"},
+        psych:{label:"Psychology", badge:"IB Psychology — Internal Assessment"},
+        spanish:{label:"Spanish B", badge:"IB Spanish B — (oral IA; no paper)"}
       }},
       ap:{label:"AP Capstone", order:["seminar","research"], subjects:{
         seminar:{label:"AP Seminar", badge:"AP Seminar (QUEST)"},
         research:{label:"AP Research", badge:"AP Research"}
       }},
       "class":{label:"Class Research", order:["business","ela","math","science","social","stem","arts","world"], subjects:{
-        business:{label:"Business/Econ", badge:"Class Research \u2014 Business/Econ"},
-        ela:{label:"ELA", badge:"Class Research \u2014 ELA"},
-        math:{label:"Math", badge:"Class Research \u2014 Math"},
-        science:{label:"Science", badge:"Class Research \u2014 Science"},
-        social:{label:"Social Studies", badge:"Class Research \u2014 Social Studies"},
-        stem:{label:"STEM/Engineering", badge:"Class Research \u2014 STEM/Engineering"},
-        arts:{label:"Visual & Performing Arts", badge:"Class Research \u2014 Visual & Performing Arts"},
-        world:{label:"World Languages", badge:"Class Research \u2014 World Languages"}
+        business:{label:"Business/Econ", badge:"Class Research — Business/Econ"},
+        ela:{label:"ELA", badge:"Class Research — ELA"},
+        math:{label:"Math", badge:"Class Research — Math"},
+        science:{label:"Science", badge:"Class Research — Science"},
+        social:{label:"Social Studies", badge:"Class Research — Social Studies"},
+        stem:{label:"STEM/Engineering", badge:"Class Research — STEM/Engineering"},
+        arts:{label:"Visual & Performing Arts", badge:"Class Research — Visual & Performing Arts"},
+        world:{label:"World Languages", badge:"Class Research — World Languages"}
       }}
     }
   };
@@ -402,11 +422,11 @@
   }
   function renameActive(){ beginRename(activeId, false); }
   function archiveActive(){ var p=activeProj(); if(!p) return; p.archived=true; persistShared(); var nx=liveProjects()[0]; if(!nx){ nx=mkProj("Untitled project"); shared.projects.unshift(nx); persistShared(); } activeId=nx.id; loadIntoState(); persistPL(); rerenderAll(); }
-  function deleteActive(){ var p=activeProj(); if(!p) return; if(!window.confirm('Delete project \u201C'+p.name+'\u201D? This removes it from Question Quest and Source Hunt too, including its question, versions, and reflections. This cannot be undone.')) return;
+  function deleteActive(){ var p=activeProj(); if(!p) return; if(!window.confirm('Delete project “'+p.name+'”? This removes it from Question Quest and Source Hunt too, including its question, versions, and reflections. This cannot be undone.')) return;
     shared.projects=shared.projects.filter(function(x){return x.id!==p.id;}); delete plData.byProject[p.id];
     var nx=liveProjects()[0]||shared.projects[0]; if(!nx){ nx=mkProj("Untitled project"); shared.projects.unshift(nx); } activeId=nx.id; loadIntoState(); persistShared(); persistPL(); rerenderAll(); }
   function restoreProject(id){ var p=findProj(id); if(!p) return; save(); p.archived=false; activeId=id; loadIntoState(); persistShared(); persistPL(); rerenderAll(); }
-  function deleteArchived(id){ var p=findProj(id); if(!p) return; if(!window.confirm('Delete archived project \u201C'+p.name+'\u201D? This removes it from Question Quest and Source Hunt too. This cannot be undone.')) return; shared.projects=shared.projects.filter(function(x){return x.id!==id;}); delete plData.byProject[id]; persistShared(); persistPL(); renderArchived(); renderProjTabs(); }
+  function deleteArchived(id){ var p=findProj(id); if(!p) return; if(!window.confirm('Delete archived project “'+p.name+'”? This removes it from Question Quest and Source Hunt too. This cannot be undone.')) return; shared.projects=shared.projects.filter(function(x){return x.id!==id;}); delete plData.byProject[id]; persistShared(); persistPL(); renderArchived(); renderProjTabs(); }
 
   function projMeta(p){ return TRACK_LABEL[p.track]||""; }
   function renderProjTabs(){
@@ -418,7 +438,7 @@
     });
     renderArchived();
   }
-  function archToggleLabel(){ var wrap=$("archivedList"), toggle=$("toggleArchived"); if(!wrap||!toggle) return; var n=shared.projects.filter(function(p){return p.archived;}).length; toggle.innerHTML='Archived ('+n+') <span class="caret">'+(wrap.hidden?"\u25B8":"\u25BE")+'</span>'; }
+  function archToggleLabel(){ var wrap=$("archivedList"), toggle=$("toggleArchived"); if(!wrap||!toggle) return; var n=shared.projects.filter(function(p){return p.archived;}).length; toggle.innerHTML='Archived ('+n+') <span class="caret">'+(wrap.hidden?"▸":"▾")+'</span>'; }
   function renderArchived(){
     var wrap=$("archivedList"), toggle=$("toggleArchived"); if(!wrap||!toggle) return;
     var arch=shared.projects.filter(function(p){return p.archived;}).sort(function(a,b){ return (b.created||0)-(a.created||0); });
@@ -520,7 +540,7 @@
   function pledgeText(){
     var p=activeProj();
     function rule(ch,n){ var s=""; for(var i=0;i<n;i++) s+=ch; return s; }
-    var title="INVESTIGATOR'S PLEDGE \u2014 OPEN THE CASE";
+    var title="INVESTIGATOR'S PLEDGE — OPEN THE CASE";
     var nm=(state.name||"").trim()||"__________"; var _cls=(state.cls||"").trim();
     var L=[];
     L.push(title); L.push(rule("=", title.length)); L.push("");
@@ -536,16 +556,16 @@
     L.push((state.ai||"").trim()||"(none written)");
     L.push("");
     L.push("My words are mine. My sources are real and named. I use AI only when allowed, and I always say so.");
-    L.push("\u2014 "+nm);
+    L.push("— "+nm);
     L.push("");
-    L.push("\u00A9 2026 Amy Edwards, MLIS | Charles Raffetto Media Center");
+    L.push("© 2026 Amy Edwards, MLIS | Charles Raffetto Media Center");
     return L.join("\n");
   }
   function buildHtmlPledge(){
     var p=activeProj(), e=esc; var nm=e((state.name||"").trim()||"__________"); var _cls=(state.cls||"").trim();
-    var rows=RULES.map(function(r,i){ return '<li style="margin:0 0 5px;">'+(state.checks[i]?"\u2713 ":"\u2610 ")+'<b>'+e(r.t)+'</b> '+e(r.d)+'</li>'; }).join("");
+    var rows=RULES.map(function(r,i){ return '<li style="margin:0 0 5px;">'+(state.checks[i]?"✓ ":"☐ ")+'<b>'+e(r.t)+'</b> '+e(r.d)+'</li>'; }).join("");
     return '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111;line-height:1.4;">'+
-      '<h2 style="margin:0 0 8px;">Investigator\u2019s Pledge \u2014 Open the Case</h2>'+
+      '<h2 style="margin:0 0 8px;">Investigator’s Pledge — Open the Case</h2>'+
       '<p style="margin:0 0 12px;">'+
         '<b>Student:</b> '+nm+(_cls?" ("+e(_cls)+")":"")+'<br>'+
         '<b>Project:</b> '+e(p&&p.name?p.name:"")+'<br>'+
@@ -557,16 +577,16 @@
       '<h3 style="margin:16px 0 4px;">AI-use pledge</h3>'+
       '<p style="margin:0 0 10px;">'+e((state.ai||"").trim()||"(none written)")+'</p>'+
       '<p style="margin:0 0 2px;color:#555;"><i>My words are mine. My sources are real and named. I use AI only when allowed, and I always say so.</i></p>'+
-      '<p style="margin:0 0 12px;"><b>\u2014 '+nm+'</b></p>'+
-      '<p style="margin:14px 0 0;font-size:9pt;color:#888;">\u00A9 2026 Amy Edwards, MLIS | Charles Raffetto Media Center</p>'+
+      '<p style="margin:0 0 12px;"><b>— '+nm+'</b></p>'+
+      '<p style="margin:14px 0 0;font-size:9pt;color:#888;">© 2026 Amy Edwards, MLIS | Charles Raffetto Media Center</p>'+
     '</div>';
   }
-  function taFallback(plain, done){ var ta=document.createElement("textarea"); ta.value=plain; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ $("status").textContent="Couldn\u2019t copy automatically \u2014 use Download .txt instead."; } document.body.removeChild(ta); }
+  function taFallback(plain, done){ var ta=document.createElement("textarea"); ta.value=plain; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ $("status").textContent="Couldn’t copy automatically — use Download .txt instead."; } document.body.removeChild(ta); }
   function plainCopy(plain, done){ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(plain).then(done, function(){ taFallback(plain, done); }); } else taFallback(plain, done); }
   function doCopy(){
     var c=checkState(); if(!(c.name && c.rules && c.ai)){ triedSign=true; updateSign(); focusMissing(); return; }
     var plain=pledgeText(), html=buildHtmlPledge();
-    function done(){ $("status").textContent="Pledge copied \u2014 paste it where your teacher directs (formatting is kept); the .txt button is your backup."; }
+    function done(){ $("status").textContent="Pledge copied — paste it where your teacher directs (formatting is kept); the .txt button is your backup."; }
     try{ if(navigator.clipboard && window.ClipboardItem){ var item=new ClipboardItem({ "text/html":new Blob([html],{type:"text/html"}), "text/plain":new Blob([plain],{type:"text/plain"}) }); navigator.clipboard.write([item]).then(done, function(){ plainCopy(plain, done); }); return; } }catch(e){}
     plainCopy(plain, done);
   }
@@ -579,9 +599,9 @@
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
-    $("status").textContent="Backup .txt downloaded \u2014 submit it to your teacher as directed.";
+    $("status").textContent="Backup .txt downloaded — submit it to your teacher as directed.";
   }
-  function updatePrintHead(){ var ph=document.getElementById("printHead"); if(!ph) return; var p=activeProj(); var nm=(state.name||"").trim(); var proj=p&&p.name?p.name:""; var track=(p&&p.lensStage>=2)?lensBadgeText(p):""; var bits=[]; if(nm)bits.push(nm); if(proj)bits.push(proj); if(track)bits.push(track); bits.push(new Date().toLocaleDateString()); ph.textContent=bits.join("  \u00B7  "); }
+  function updatePrintHead(){ var ph=document.getElementById("printHead"); if(!ph) return; var p=activeProj(); var nm=(state.name||"").trim(); var proj=p&&p.name?p.name:""; var track=(p&&p.lensStage>=2)?lensBadgeText(p):""; var bits=[]; if(nm)bits.push(nm); if(proj)bits.push(proj); if(track)bits.push(track); bits.push(new Date().toLocaleDateString()); ph.textContent=bits.join("  ·  "); }
   window.addEventListener("beforeprint", updatePrintHead);
 
   // ================= UDL: read-aloud + reading options (ported from Question Quest) =================
@@ -595,18 +615,18 @@
   var synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
   function voiceScore(v){ var n=(v.name||"").toLowerCase(), s=0; if(n.indexOf("natural")>=0)s+=100; if(n.indexOf("google")>=0)s+=60; if(n.indexOf("online")>=0)s+=40; if(v.localService===false)s+=20; if(/en[-_]us/i.test(v.lang))s+=10; if(/aria|jenny|guy|michelle|ava|andrew|emma|brian|sonia|ryan/.test(n))s+=15; return s; }
   function enVoices(){ var vs=(synth?synth.getVoices():[])||[]; var en=vs.filter(function(v){return /^en([-_]|$)/i.test(v.lang);}); if(!en.length)en=vs; return en.slice().sort(function(a,b){return voiceScore(b)-voiceScore(a);}); }
-  function friendlyName(v){ var n=v.name||"Voice"; n=n.replace(/^Microsoft\s+/,"").replace(/\s*Online\s*\(Natural\)/i," (Natural)").replace(/\s*-\s*English.*$/i,""); return n+" \u00B7 "+v.lang; }
+  function friendlyName(v){ var n=v.name||"Voice"; n=n.replace(/^Microsoft\s+/,"").replace(/\s*Online\s*\(Natural\)/i," (Natural)").replace(/\s*-\s*English.*$/i,""); return n+" · "+v.lang; }
   function populateVoices(){ var sel=document.getElementById("voiceSel"); if(!sel||!synth) return; var vs=enVoices(); if(!vs.length) return; sel.innerHTML=""; vs.forEach(function(v){ var o=document.createElement("option"); o.value=v.name; o.textContent=friendlyName(v); sel.appendChild(o); }); if(a11y.voice && vs.some(function(v){return v.name===a11y.voice;})) sel.value=a11y.voice; else { sel.value=vs[0].name; a11y.voice=vs[0].name; } }
   function selectedVoice(){ var sel=document.getElementById("voiceSel"); if(!sel||!synth) return null; var vs=synth.getVoices()||[]; for(var i=0;i<vs.length;i++){ if(vs[i].name===sel.value) return vs[i]; } return null; }
   function refreshVoices(){ if(synth){ try{ synth.getVoices(); }catch(e){} } populateVoices(); }
 
   function normalizeSpeech(str){ return str
-    .replace(/[\u2014\u2013]/g,", ")
-    .replace(/\s*[\u2192\u21d2\u27a1\u2794\u2799]\s*/g,", ")
-    .replace(/[\u201C\u201D"]\s*\?\s*[\u201C\u201D"]/g," question mark ")
+    .replace(/[—–]/g,", ")
+    .replace(/\s*[→⇒➡➔➙]\s*/g,", ")
+    .replace(/[“”"]\s*\?\s*[“”"]/g," question mark ")
     .replace(/\be\.g\.,?\s*/gi,"for example, ")
     .replace(/\bi\.e\.,?\s*/gi,"that is, ")
-    .replace(/[\u201C\u201D"]/g,"")
+    .replace(/[“”"]/g,"")
     .replace(/\s+([,.;:!?])/g,"$1")
     .replace(/\s{2,}/g," ").trim(); }
   function speechFor(root){
@@ -648,16 +668,16 @@
     var target=document.getElementById(btn.getAttribute("data-target"));
     var text=target?speechFor(target):"";
     if(!text){ setTts("Nothing to read here."); return; }
-    listenBtn=btn; btn.setAttribute("aria-pressed","true"); var lt=btn.querySelector(".ltxt"); if(lt) lt.textContent="Stop"; setTts("Starting\u2026");
+    listenBtn=btn; btn.setAttribute("aria-pressed","true"); var lt=btn.querySelector(".ltxt"); if(lt) lt.textContent="Stop"; setTts("Starting…");
     dId=setTimeout(function(){
       var u=new SpeechSynthesisUtterance(text); var vv=selectedVoice(); if(vv){ u.voice=vv; u.lang=vv.lang||"en-US"; } else { u.lang="en-US"; }
       u.rate=parseFloat(a11y.sp)||1; u.pitch=1.0; u.volume=1; var started=false;
-      u.onstart=function(){ started=true; if(bId){clearTimeout(bId);bId=null;} setTts("Reading aloud\u2026"); };
+      u.onstart=function(){ started=true; if(bId){clearTimeout(bId);bId=null;} setTts("Reading aloud…"); };
       u.onend=function(){ if(listenBtn===btn){ resetListen(btn); listenBtn=null; setTts(""); } };
       u.onerror=function(ev){ var r=(ev&&ev.error)?ev.error:""; if(r==="interrupted"||r==="canceled") return; if(listenBtn===btn){ resetListen(btn); listenBtn=null; } setTts(started?"":"Read-aloud didn't start in this view. Open the downloaded file directly in Chrome or Edge."); };
       try{ synth.speak(u); if(synth.paused){ try{ synth.resume(); }catch(e){} } }catch(err){ resetListen(btn); listenBtn=null; setTts("Couldn't start read-aloud ("+err.message+")."); return; }
       wId=setTimeout(function(){ try{ if(synth.paused) synth.resume(); }catch(e){} },400);
-      bId=setTimeout(function(){ if(!started && listenBtn===btn){ setTts("Read-aloud didn't start \u2014 this view may be blocking audio. Open the downloaded file directly in Chrome or Edge."); } },1500);
+      bId=setTimeout(function(){ if(!started && listenBtn===btn){ setTts("Read-aloud didn't start — this view may be blocking audio. Open the downloaded file directly in Chrome or Edge."); } },1500);
     },60);
   }
   function fillIcons(){ document.querySelectorAll(".listen .spk").forEach(function(s){ if(!s.innerHTML.trim()) s.innerHTML=SPK_SVG; }); }
@@ -687,7 +707,7 @@
   $("dlBtn").addEventListener("click", doDownload);
   $("printBtn").addEventListener("click", function(){ window.print(); });
   $("resetBtn").addEventListener("click", function(){
-    if(!window.confirm("Clear this pledge? (Only this project\u2019s pledge is cleared; your projects stay.)")) return;
+    if(!window.confirm("Clear this pledge? (Only this project’s pledge is cleared; your projects stay.)")) return;
     state.checks=[false,false,false,false,false]; state.ai="";
     save(); rerenderAll(); $("status").textContent="";
   });
@@ -701,7 +721,7 @@
   function wire(){
     var b=document.getElementById("clearAllBtn"); if(!b) return;
     b.addEventListener("click",function(){
-      var ok=window.confirm("Start fresh?\n\nThis permanently erases your saved work \u2014 your name, projects, questions, reflections, and reading preferences \u2014 across all three research tools on THIS browser and device. Use it on a shared computer when you're done. This can't be undone.");
+      var ok=window.confirm("Start fresh?\n\nThis permanently erases your saved work — your name, projects, questions, reflections, and reading preferences — across all three research tools on THIS browser and device. Use it on a shared computer when you're done. This can't be undone.");
       if(!ok) return;
       try{ KEYS.forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
       location.reload();

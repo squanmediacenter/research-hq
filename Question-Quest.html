@@ -451,6 +451,26 @@
     </div>
   </header>
 
+  <style>
+/* ==== Case Files cross-tool nav (self-contained; own classes + literal colors) ==== */
+.aoi-nav{margin:0 0 24px}
+.aoi-nav-label{font-size:14px;color:#42506A;line-height:1.4;margin:0 0 10px}
+.aoi-nav-label b{color:#111A2B}
+.aoi-nav-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D6DDE8;border-radius:14px;overflow:hidden;background:#fff}
+.aoi-nav-cell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 12px;border-left:1px solid #D6DDE8;text-decoration:none}
+.aoi-nav-cell:first-child{border-left:none}
+.aoi-nav-cell .aoi-nicon{width:46px;height:46px;color:#0B7C8C}
+.aoi-nav-cell .aoi-nname{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;font-size:15px;color:#0a6b78;text-decoration:underline;text-underline-offset:3px}
+.aoi-nav-cell .aoi-ndesc{font-size:12.5px;color:#42506A;line-height:1.35}
+.aoi-nav-cell.current{background:#EAF5F7}
+.aoi-nav-cell.current .aoi-nname{text-decoration:none;color:#0B7C8C}
+.aoi-nav-cell:focus-visible{outline:2px solid #0B7C8C;outline-offset:2px}
+@media(max-width:640px){.aoi-nav-grid{grid-template-columns:repeat(2,1fr)}.aoi-nav-cell:nth-child(-n+2){border-bottom:1px solid #D6DDE8}.aoi-nav-cell:nth-child(3){border-left:none}}
+@media print{.aoi-nav{display:none!important}}
+</style>
+<div class="aoi-nav"><p class="aoi-nav-label"><b>The case files</b> — Jump between the tools anytime; your work follows you from one to the next.</p><div class="aoi-nav-grid"><a class="aoi-nav-cell" href="Investigators-Pledge.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M16 3l10 4v8c0 7-4.4 11.5-10 14-5.6-2.5-10-7-10-14V7z"/></g><circle cx="16" cy="15" r="6.5" fill="#fff"/><text x="16" y="19" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">1</text></svg><span class="aoi-nname">Investigator’s Pledge</span><span class="aoi-ndesc">Take the oath and commit to the Rules of Evidence.</span></a><div class="aoi-nav-cell current" aria-current="page"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><circle cx="13.5" cy="13.5" r="8.5"/><line x1="19.5" y1="19.5" x2="28" y2="28" stroke-width="4" stroke-linecap="round"/></g><circle cx="23" cy="13.5" r="6.5" fill="#fff"/><text x="23" y="17.5" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">2</text></svg><span class="aoi-nname">Question Quest</span><span class="aoi-ndesc">Sharpen a hunch into a question worth investigating.</span></div><a class="aoi-nav-cell" href="Source-Hunt.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><rect x="6" y="4" width="15" height="19" rx="2"/><line x1="9.5" y1="9" x2="17.5" y2="9" stroke="#fff" stroke-width="1.6"/><line x1="9.5" y1="12.5" x2="17.5" y2="12.5" stroke="#fff" stroke-width="1.6"/><circle cx="21" cy="21" r="5.5"/><line x1="24.8" y1="24.8" x2="29" y2="29" stroke-width="3" stroke-linecap="round"/></g><circle cx="23" cy="21" r="6.5" fill="#fff"/><text x="23" y="25" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">3</text></svg><span class="aoi-nname">Source Hunt</span><span class="aoi-ndesc">Track down credible sources and legally get past the paywalls.</span></a><a class="aoi-nav-cell" href="AI-Deputy.html"><svg class="aoi-nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5"><path d="M 16 3 L 19 11.87 L 28.36 11.98 L 20.85 17.58 L 23.64 26.52 L 16 21.1 L 8.36 26.52 L 11.15 17.58 L 3.64 11.98 L 13 11.87 Z"/></g><circle cx="16" cy="15" r="6.5" fill="#fff"/><text x="16" y="19" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="#0B7C8C">4</text></svg><span class="aoi-nname">AI Deputy</span><span class="aoi-ndesc">Put the AI to work questioning your claim — not answering it for you.</span></a></div></div>
+
+
   <div class="print-head" id="printHead" aria-hidden="true"></div>
   <!-- ==== Reading options (UDL): text size, read-aloud speed, voice ==== -->
   <div class="a11y-bar" role="group" aria-label="Reading options">
@@ -563,7 +583,6 @@
     <div class="runbar">
       <button class="run" id="run" disabled>Run analysis</button>
       <button class="run ghost" id="sample">Try a sample</button>
-      <button class="run ghost" id="sendSH" disabled>Send to Source Hunt &#8599;</button>
       <span class="wc" id="wc">0 words</span>
     </div>
   </div>
@@ -1274,7 +1293,6 @@
     var t=rq.value.trim(); var live=$("live"); live.innerHTML="";
     $("wc").textContent=words(t)+(words(t)===1?" word":" words");
     $("run").disabled=words(t)<3;
-    var _sb=$("sendSH"); if(_sb) _sb.disabled=words(t)<3;
     if(!t) return;
     var lower=t.toLowerCase();
     function add(cls,txt){ var s=document.createElement("span"); s.className="flag "+cls; s.innerHTML='<span class="dot"></span>'+txt; live.appendChild(s); }
@@ -1513,13 +1531,6 @@
   }
   function onSample(){ var pool=samplePool(); rq.value=pool[sampleIdx%pool.length]; sampleIdx++; liveFlags(); rq.focus(); rq.scrollIntoView({behavior:"smooth",block:"center"}); }
 
-  function onSendToSH(){
-    if(words(rq.value.trim())<3) return;
-    onRun();       // commit the current question as this project's version (+ diagnose), which saveStates
-    saveState();   // belt-and-suspenders: ensure activeId + question are persisted for Source Hunt
-    window.location.assign("Source-Hunt.html#fromqq");  // same-tab forward navigation
-  }
-
   var MARKER_LABEL = { "01":"analytical phrasing","02":"focused scope","03":"specific concepts","04":"arguable","05":"feasible","06":"single focus" };
   function groupMarkers(st){
     var g={strong:[],caution:[],weak:[]};
@@ -1693,7 +1704,6 @@
   rq.addEventListener("input", liveFlags);
   $("run").addEventListener("click", onRun);
   $("sample").addEventListener("click", onSample);
-  $("sendSH").addEventListener("click", onSendToSH);
   $("orA").addEventListener("input", updateOr);
   $("orB").addEventListener("input", updateOr);
   $("orFocus").addEventListener("input", updateOr);
