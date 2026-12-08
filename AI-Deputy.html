@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>AI Deputy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nNycgZmlsbD0nIzBCN0M4QycvPjxwYXRoIGQ9J00gMTYgNSBMIDE4LjkgMTIuOSBMIDI3LjQgMTMuMSBMIDIwLjYgMTguMiBMIDIzLjEgMjYuNCBMIDE2IDIxLjUgTCA4LjkgMjYuNCBMIDExLjQgMTguMiBMIDQuNiAxMy4xIEwgMTMuMSAxMi45IFonIGZpbGw9JyNmZmYnLz48L3N2Zz4=">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+<style>
+  /* Light-only, matched to Question Quest + Source Hunt. Guided stepper: one pushing move at a time → live Deputy's Report → verdict + signed credit → next move → progress log. */
+  :root{
+    --ink:#111A2B; --ink-soft:#42506A; --paper:#EEF1F6; --surface:#FFFFFF; --line:#D6DDE8;
+    --signal:#0B7C8C; --signal-deep:#0a6b78; --signal-tint:#EFF6F8;
+    --strong:#12936B; --strong-bg:#E4F4EE;
+    --caution:#C6841E; --caution-bg:#FBF0DC;
+    --weak:#D64A48; --weak-bg:#FBE7E6;
+    --ink-block:#111A2B;
+    --shadow:0 1px 2px rgba(17,26,43,.06),0 10px 28px rgba(17,26,43,.07);
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --display:'Space Grotesk',"Segoe UI",system-ui,sans-serif;
+    --body:'Inter',"Segoe UI",system-ui,sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding-block:clamp(16px,4vw,40px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  a{color:var(--signal-deep)}
+  :focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:10px 16px;border-radius:0 0 10px 0}
+  .skip-link:focus{left:0}
+
+  .apphead{display:flex;align-items:center;gap:13px;margin:0 0 14px}
+  .apphead-badge{width:clamp(40px,8vw,48px);height:clamp(40px,8vw,48px);flex:0 0 auto;color:var(--signal)}
+  .apphead-text{min-width:0}
+  .apphead-text h1{margin:0;font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;font-size:clamp(25px,5vw,35px);line-height:1.1;color:var(--signal)}
+  .apphead-sub{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink-soft);font-size:clamp(12.5px,2.3vw,14px);margin:3px 0 0}
+
+  .mockbar{display:flex;gap:10px;align-items:flex-start;background:var(--caution-bg);border:1px dashed var(--caution);border-radius:11px;padding:11px 14px;margin:0 0 18px;font-size:13px}
+  .mockbar b{color:var(--caution)}
+  .mockbar svg{flex:0 0 auto;margin-top:1px}
+  .lede{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:12px;padding:14px 16px;margin:0 0 22px;color:var(--ink-soft);font-size:clamp(14.5px,2.6vw,16px)}
+  .lede b{color:var(--ink)}
+
+  .navwrap{margin:0 0 24px}
+  .navlabel{font-size:14px;color:var(--ink-soft);margin:0 0 10px}
+  .navlabel b{color:var(--ink)}
+  .navgrid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .navcell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 12px;border-left:1px solid var(--line);text-decoration:none}
+  .navcell:first-child{border-left:none}
+  .navcell .nicon{width:46px;height:46px;color:var(--signal)}
+  .navcell .nname{font-family:"Segoe UI",system-ui,sans-serif;font-weight:700;font-size:15px;color:var(--signal-deep);text-decoration:underline;text-underline-offset:3px}
+  .navcell .ndesc{font-size:12.5px;color:var(--ink-soft);line-height:1.35}
+  .navcell.current{background:var(--signal-tint)}
+  .navcell.current .nname{text-decoration:none;color:var(--signal)}
+  @media(max-width:640px){.navgrid{grid-template-columns:repeat(2,1fr)}.navcell:nth-child(-n+2){border-bottom:1px solid var(--line)}.navcell:nth-child(3){border-left:none}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:clamp(16px,3.5vw,24px);margin:0 0 20px}
+  .sec-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal-deep);display:flex;align-items:center;gap:9px;margin:0 0 10px}
+  .eyebrow::before{content:"";width:20px;height:2px;background:var(--signal);flex:0 0 auto}
+  .secnum{font-family:var(--mono);font-weight:700;color:var(--signal-deep)}
+  h2.sec{font-family:var(--display);font-size:clamp(17px,3.4vw,21px);margin:0 0 4px;letter-spacing:-.01em}
+  .sec-hint{font-size:13px;color:var(--ink-soft);margin:0 0 14px}
+
+  .listen{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--body);font-size:12px;font-weight:600;color:var(--signal-deep);background:var(--signal-tint);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .listen:hover{border-color:var(--signal)}
+  .listen[aria-pressed="true"]{background:var(--signal);color:#fff;border-color:var(--signal)}
+  .listen .spk{width:13px;height:13px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+  .tts-status{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:8px 0 0;display:block}
+
+  label.fl{display:block;font-weight:600;font-size:14px;margin:0 0 5px}
+  .sub{font-weight:400;color:var(--ink-soft);font-size:12px}
+  textarea,input[type=text],input[type=url]{width:100%;font-family:var(--body);font-size:15px;color:var(--ink);padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+  textarea{min-height:64px;resize:vertical;line-height:1.4}
+  textarea:focus,input:focus{outline:none;border-color:var(--signal);box-shadow:0 0 0 3px rgba(11,124,140,.18)}
+  textarea.claim{font-family:var(--display);font-size:clamp(16px,3vw,19px);font-weight:500;min-height:72px}
+  .flag{margin:9px 0 0;font-family:var(--mono);font-size:12px;padding:8px 11px;border-radius:8px;display:none;align-items:flex-start;gap:7px;line-height:1.45}
+  .flag.show{display:flex}
+  .flag.bad{background:var(--weak-bg);color:var(--weak)}
+  .flag.ok{background:var(--strong-bg);color:var(--strong)}
+
+  /* case file */
+  .cf-tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .cf-tab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;font-family:var(--body);padding:9px 14px;border-radius:11px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);cursor:pointer;max-width:270px}
+  .cf-tab:hover{border-color:var(--signal)}
+  .cf-tab .nm{font-size:14px;font-weight:600;color:var(--ink);line-height:1.25}
+  .cf-tab .mt{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+  .cf-tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+  .cf-tab[aria-pressed="true"] .nm{color:#fff}.cf-tab[aria-pressed="true"] .mt{color:#8FB9C4}
+  .cf-from{font-size:12px;color:var(--ink-soft);margin:11px 0 0;font-style:italic}
+  .proj-archive{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .arch-toggle{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+  .arch-toggle:hover{border-color:var(--signal)}
+  .arch-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .arch-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+  .arch-item .an{font-size:13px;font-weight:600;color:var(--ink)}
+  .arch-item .am{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+  .arch-open{font-family:var(--body);font-size:12px;font-weight:600;color:var(--signal-deep);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer}
+  .arch-open:hover{border-color:var(--signal)}
+
+  .idrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin:14px 0 0}
+  .idname{flex:1 1 220px;min-width:0}
+  .warn-name{display:none;font-size:12px;color:var(--weak);margin-top:4px}
+  .idwork{flex:1 1 180px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .idwork-k{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .idwork-v{font-size:14px;font-weight:600;color:var(--ink)}
+
+  /* stepper */
+  .stepper{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+  .step{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);cursor:pointer}
+  .step:hover{border-color:var(--signal)}
+  .step .n{width:19px;height:19px;border-radius:50%;background:var(--line);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono)}
+  .step.done{border-color:var(--strong);background:var(--strong-bg);color:var(--strong)}
+  .step.done .n{background:var(--strong)}
+  .step[aria-current="true"]{border-color:var(--signal);background:var(--signal);color:#fff}
+  .step[aria-current="true"] .n{background:#fff;color:var(--signal)}
+  .progress{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:auto;align-self:center}
+
+  .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .grid>div{min-width:0}
+  .movehd{font-family:var(--display);font-size:17px;font-weight:600;margin:0 0 2px}
+  .movesub{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px}
+  .promptbox{border:1.5px solid var(--signal);border-radius:12px;overflow:hidden;background:var(--signal-tint)}
+  .pb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;background:var(--signal);color:#fff;font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+  .pb-body{padding:13px;font-family:var(--display);font-size:clamp(14px,2.6vw,16px);font-weight:500;line-height:1.5;white-space:pre-wrap}
+  .copybtn{font-family:var(--body);font-weight:600;font-size:12.5px;color:var(--signal-deep);background:#fff;border:none;border-radius:7px;padding:6px 13px;cursor:pointer}
+  .copybtn.done{background:var(--strong-bg);color:var(--strong)}
+  .stepnav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  .stepnav .nb{font-family:var(--body);font-weight:600;font-size:13.5px;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--signal-deep)}
+  .stepnav .nb.prim{background:var(--signal);color:#fff;border-color:var(--signal)}
+  .stepnav .nb:hover{border-color:var(--signal)}
+  .saved{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--strong);margin-left:auto}
+  .leadrow{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+
+  /* report */
+  .rep-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 9px}
+  .report{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);position:sticky;top:12px}
+  .report.v-good{border-color:var(--strong)} .report.v-mid{border-color:var(--caution)} .report.v-low{border-color:var(--weak)}
+  .report-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--paper)}
+  .report-top .rt-l{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .verdict{font-family:var(--mono);font-size:12px;font-weight:600;padding:6px 11px;border-radius:8px;background:var(--line);color:var(--ink-soft)}
+  .verdict.good{background:var(--strong-bg);color:var(--strong)} .verdict.mid{background:var(--caution-bg);color:var(--caution)} .verdict.low{background:var(--weak-bg);color:var(--weak)}
+  .report-body{padding:15px}
+  .rfield{margin:0 0 12px}.rfield:last-child{margin:0}
+  .rk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--signal-deep);display:flex;align-items:center;gap:6px;margin:0 0 4px}
+  .rk .chk{color:var(--strong)}
+  .rv{font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+  .rv.empty{color:var(--ink-soft);font-style:italic}
+  .rv.claim{font-family:var(--display);font-size:15px;font-weight:600}
+  .lead-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--signal-deep);background:var(--signal-tint);border-radius:5px;padding:2px 8px;margin-top:4px;margin-right:5px}
+
+  /* verdict + credit */
+  .verdicts{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 0}
+  .vbtn{font-family:var(--body);font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .vbtn .ic{font-weight:800}
+  .vbtn[aria-pressed="true"].good{background:var(--strong-bg);border-color:var(--strong);color:var(--strong)}
+  .vbtn[aria-pressed="true"].mid{background:var(--caution-bg);border-color:var(--caution);color:var(--caution)}
+  .vbtn[aria-pressed="true"].low{background:var(--weak-bg);border-color:var(--weak);color:var(--weak)}
+  .madlib{display:flex;flex-wrap:wrap;align-items:center;gap:8px 9px;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px}
+  .blank{border:none;border-bottom:2px solid var(--signal);background:#fff;padding:6px 10px;border-radius:5px 5px 0 0;font-family:var(--body);font-weight:600;color:var(--ink);font-size:14px;width:150px}
+  .blank.opt{border-bottom-color:var(--line);width:160px}
+  .usechip{font-family:var(--body);font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);cursor:pointer}
+  .usechip[aria-pressed="true"]{background:var(--signal);color:#fff;border-color:var(--signal)}
+  .auto{font-family:var(--mono);font-size:12px;background:var(--strong-bg);color:var(--strong);border-radius:7px;padding:6px 10px;font-weight:600}
+  .assembled{margin-top:13px;font-family:var(--mono);font-size:12.5px;background:var(--ink);color:#fff;border-radius:9px;padding:11px 13px;overflow-wrap:anywhere}
+  .assembled.empty{background:var(--paper);color:var(--ink-soft);border:1px dashed var(--line)}
+
+  /* next move auto-pull */
+  .next{background:var(--ink-block);color:#EAF0F7;border-radius:16px;padding:clamp(18px,4vw,26px);margin:0 0 20px}
+  .next .eyebrow{color:#6FD8E6}.next .eyebrow::before{background:#6FD8E6}
+  .next h2.sec{color:#fff}.next .sec-hint{color:#B9C6D8}.next label.fl{color:#fff}
+  .next textarea{color:#EAF0F7;background:rgba(255,255,255,.06);border-color:#3B4A62}
+  .next textarea:focus{border-color:#6FD8E6;box-shadow:0 0 0 3px rgba(111,216,230,.15)}
+  .pulled{background:rgba(111,216,230,.08);border:1px solid rgba(111,216,230,.3);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+  .pulled .pk{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#6FD8E6;display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .pulled .pk .tag{background:rgba(111,216,230,.18);border-radius:5px;padding:1px 7px}
+  .pulled .pv{font-size:14px;color:#fff}
+  .pulled .pv.empty{color:#8FB1BD;font-style:italic}
+  .carry{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+  .carry .c{font-family:var(--mono);font-size:11px;background:rgba(111,216,230,.12);color:#AEE6EF;border:1px solid rgba(111,216,230,.3);border-radius:7px;padding:5px 10px}
+  .next .nbtn{font-family:var(--body);font-weight:600;font-size:14px;color:var(--ink-block);background:#6FD8E6;border:none;border-radius:10px;padding:11px 20px;cursor:pointer;margin-top:4px}
+  .handoff-note{font-size:12px;color:#8FB1BD;margin:10px 0 0;font-style:italic}
+
+  .runbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0;align-items:center}
+  button.run{font-family:var(--body);font-weight:600;font-size:14px;color:#fff;background:var(--signal);border:none;border-radius:10px;padding:10px 18px;cursor:pointer}
+  button.run:hover{background:var(--signal-deep)}
+  button.run.ghost{background:var(--surface);color:var(--signal-deep);border:1.5px solid var(--line)}
+  button.run.ghost:hover{border-color:var(--signal);background:var(--signal-tint)}
+  .prepared{font-size:12px;color:var(--ink-soft);margin:10px 0 0;font-style:italic}
+
+  .rql-fresh{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);text-align:center}
+  #clearAllBtn{font:inherit;font-size:12.5px;font-weight:600;color:#8a1c1c;background:#fff;border:1px solid #d9b3b3;border-radius:8px;padding:7px 14px;cursor:pointer}
+  .fresh-note{display:block;font-size:11px;color:var(--ink-soft);margin-top:5px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;padding:11px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{margin-top:8px;font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.6}
+  footer .links{font-family:var(--body);margin:0 0 8px}
+  footer .colophon{font-family:var(--mono);letter-spacing:.02em;color:var(--ink-soft)}
+
+  @media print{
+    body{background:#fff}
+    .skip-link,.apphead,.mockbar,.lede,.navwrap,.toast,footer{display:none!important}
+    main>section{display:none!important}
+    main>section:last-child{display:block!important;border:none;box-shadow:none;padding:0}
+    main>section:last-child .sec-top,main>section:last-child .listen,main>section:last-child h2.sec,main>section:last-child .eyebrow,main>section:last-child .sec-hint,main>section:last-child label.fl,main>section:last-child #reflect,main>section:last-child .rep-label,main>section:last-child .runbar,main>section:last-child .prepared,main>section:last-child .tts-status{display:none!important}
+    #record{border:none!important;background:#fff!important;max-height:none!important;overflow:visible!important;font-size:11pt;padding:0;color:#000}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#work">Skip to the Lab</a>
+<div class="wrap">
+  <header class="apphead">
+    <svg class="apphead-badge" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M 16 3.5 L 18.88 12.04 L 27.89 12.14 L 20.66 17.51 L 23.35 26.11 L 16 20.9 L 8.65 26.11 L 11.34 17.51 L 4.11 12.14 L 13.12 12.04 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <text x="16" y="19.4" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="currentColor">4</text>
+    </svg>
+    <div class="apphead-text"><h1>AI Deputy</h1><p class="apphead-sub">Pressure-test your own thinking</p></div>
+  </header>
+
+  <div class="lede">
+    Every chatbot answer feels helpful. A <b>deputy</b> hands you a harder question; an <b>answer key</b> hands you a finished paragraph you didn't write. Work one move at a time: the tool writes each pushing prompt, you paste the reply, and your <b>Deputy's Report</b> builds itself — ready to carry into your next step.
+  </div>
+
+  <div class="navwrap">
+    <p class="navlabel"><b>The case files</b> — Jump between the tools anytime; your work follows you from one to the next.</p>
+    <div class="navgrid" id="navgrid"></div>
+  </div>
+
+  <main id="work">
+  <!-- case file -->
+  <section class="card">
+    <div class="sec-top"><div class="eyebrow">Your case file</div>
+      <button class="listen" type="button" data-target="h-cf" aria-pressed="false" aria-label="Listen to the directions for your case file"><span class="spk"></span>Listen</button></div>
+    <h2 class="sec">Pick up where you left off</h2>
+    <p class="sec-hint" id="h-cf">These are the topics and questions you saved in Question Quest and Source Hunt. Choose one to put the deputy to work on.</p>
+    <div class="cf-tabs" id="cfTabs" role="group" aria-label="Your active case files"></div>
+    <p class="cf-from" id="cfFrom"></p>
+    <div class="idrow">
+      <div class="idname"><label class="fl" for="nm">Your name</label><input type="text" id="nm" placeholder="First and last name"><span class="warn-name" id="nameWarn" role="status" aria-live="polite">Add your name — it goes on your report ↑</span></div>
+      <div class="idwork"><span class="idwork-k">Working on</span><span class="idwork-v" id="workingon">—</span></div>
+    </div>
+    <div class="proj-archive" id="projArchive" hidden>
+      <button type="button" class="arch-toggle" id="toggleArchived" aria-expanded="false">Archived (0)</button>
+      <div class="arch-list" id="archivedList" hidden></div>
+    </div>
+  </section>
+
+  <!-- 1 claim -->
+  <section class="card">
+    <div class="sec-top"><div class="eyebrow"><span class="secnum">1</span> · Put your own thinking in</div>
+      <button class="listen" type="button" data-target="h-claim" aria-pressed="false" aria-label="Listen to the directions for your claim"><span class="spk"></span>Listen</button></div>
+    <h2 class="sec">What claim or question are you testing?</h2>
+    <p class="sec-hint" id="h-claim">Auto-loaded from your latest Question Quest question — edit it if your claim has moved on. A deputy interrogates <em>real</em> thinking, never a blank slate.</p>
+    <label class="fl" for="claim">Your working claim or question</label>
+    <textarea id="claim" class="claim" spellcheck="true"></textarea>
+    <div class="flag bad" id="guard" role="status" aria-live="polite">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex:0 0 auto;margin-top:1px"><path d="M12 9v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="guardText"></span>
+    </div>
+  </section>
+
+  <!-- 2 guided interrogation -->
+  <section class="card">
+    <div class="sec-top"><div class="eyebrow"><span class="secnum">2</span> · Put the deputy to work</div>
+      <button class="listen" type="button" data-target="h-step" aria-pressed="false" aria-label="Listen to the directions for the interrogation"><span class="spk"></span>Listen</button></div>
+    <h2 class="sec">One pushing move at a time</h2>
+    <p class="sec-hint" id="h-step">Copy the prompt into a district-approved chatbot, paste the reply (that's your proof of use), and jot the one-line takeaway. Do at least three of the four. Each step saves as you go.</p>
+    <div class="stepper" id="stepper" role="tablist" aria-label="Pushing moves"></div>
+    <div class="grid">
+      <div>
+        <div id="stepcard"></div>
+      </div>
+      <div>
+        <div class="rep-label">Live — your Deputy's Report</div>
+        <div class="report" id="report">
+          <div class="report-top"><span class="rt-l">Deputy's Report</span><span class="verdict" id="pvVerdict">No verdict yet</span></div>
+          <div class="report-body">
+            <div class="rfield"><span class="rk">The claim</span><div class="rv claim empty" id="pvClaim">Pick a case file above</div></div>
+            <div class="rfield"><span class="rk" id="rkWeak">The weak spot</span><div class="rv empty" id="pvWeak">— Interrogate —</div></div>
+            <div class="rfield"><span class="rk" id="rkOther">The other side</span><div class="rv empty" id="pvOther">— Counterargument —</div></div>
+            <div class="rfield"><span class="rk" id="rkGap">The gap</span><div class="rv empty" id="pvGap">— Find the gap —</div></div>
+            <div class="rfield"><span class="rk" id="rkVerify">To fact-check</span><div class="rv empty" id="pvVerify">— Verify —</div><div id="pvLeads"></div></div>
+            <div class="rfield"><span class="rk">Deputy credited</span><div class="rv empty" id="pvCredit">— sign it below —</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 finish & sign -->
+  <section class="card">
+    <div class="eyebrow"><span class="secnum">3</span> · Finish &amp; sign the report</div>
+    <h2 class="sec">Your verdict, and credit your deputy</h2>
+    <p class="sec-hint">How did your claim hold up after questioning? Then sign your work — crediting the AI is required.</p>
+    <label class="fl">The Verdict</label>
+    <div class="verdicts" id="verdicts" role="group" aria-label="Verdict">
+      <button class="vbtn good" data-v="good" data-label="Still standing" type="button"><span class="ic">✓</span> Still standing</button>
+      <button class="vbtn mid" data-v="mid" data-label="Needs reinforcing" type="button"><span class="ic">!</span> Needs reinforcing</button>
+      <button class="vbtn low" data-v="low" data-label="Needs rebuilding" type="button"><span class="ic">✕</span> Needs rebuilding</button>
+    </div>
+    <label class="fl" style="margin-top:18px">Credit your deputy <span class="sub">— required</span></label>
+    <div class="madlib">
+      <span>I used</span>
+      <input class="blank" id="aiName" placeholder="AI name" aria-label="AI name (required)">
+      <span>(</span><input class="blank opt" id="aiVer" placeholder="version — optional" aria-label="version, optional"><span>)</span>
+      <span>to</span>
+      <span class="usechip" id="use0" data-use="pressure-test my claim" role="button" tabindex="0" aria-pressed="false">pressure-test my claim</span>
+      <span class="usechip" data-use="interrogate my claim" role="button" tabindex="0" aria-pressed="false">interrogate my claim</span>
+      <span class="usechip" data-use="find counterarguments" role="button" tabindex="0" aria-pressed="false">find counterarguments</span>
+      <span class="usechip" data-use="find the gap" role="button" tabindex="0" aria-pressed="false">find the gap</span>
+      <span class="usechip" data-use="verify claims" role="button" tabindex="0" aria-pressed="false">verify claims</span>
+      <span>on</span>
+      <span class="auto" id="autoDate">today</span>
+    </div>
+    <div class="assembled empty" id="creditOut">Fill the blanks above — your credit line builds here.</div>
+    <p class="sub" style="margin:9px 0 0">Pick <b>pressure-test my claim</b> for the whole session, or a specific one only if that's all you did — you don't need all four. The date fills in automatically from the day(s) you actually ran prompts.</p>
+  </section>
+
+  <!-- 4 next move -->
+  <section class="next">
+    <div class="eyebrow"><span class="secnum" style="color:#6FD8E6">4</span> · Next Move</div>
+    <h2 class="sec">Chase the gap</h2>
+    <p class="sec-hint">Your deputy didn't end the work — it pointed it. The gap carries over from your report; you just name the evidence you'll go find.</p>
+    <div class="pulled">
+      <div class="pk">Chasing <span class="tag">pulled from your report</span></div>
+      <div class="pv empty" id="pvChase">Name the gap in Step 2 (Find the gap) and it appears here.</div>
+    </div>
+    <label class="fl" for="evneed">The evidence I need to find for it</label>
+    <textarea id="evneed" placeholder="What kind of source or data would actually speak to it?"></textarea>
+    <div class="carry" id="carry"></div>
+    <button class="nbtn" id="nextBtn" type="button">Take this into Log the Evidence →</button>
+    <p class="handoff-note">Carries your gap, traced leads, and report into your next lab, where you turn them into citable note cards.</p>
+  </section>
+
+  <!-- 5 reflect & report -->
+  <section class="card">
+    <div class="sec-top"><div class="eyebrow"><span class="secnum">5</span> · Reflect &amp; Report</div>
+      <button class="listen" type="button" data-target="h-ref" aria-pressed="false" aria-label="Listen to the directions for reflect and report"><span class="spk"></span>Listen</button></div>
+    <h2 class="sec">Reflect, then hand it in</h2>
+    <p class="sec-hint" id="h-ref">Add one honest reflection. Your progress log builds below — the deputy's report, your interrogation log, and your reflection in one place. Turn it in however your teacher asked.</p>
+    <label class="fl" for="reflect">What did the deputy push back on that you hadn't thought of?</label>
+    <textarea id="reflect" placeholder="One or two honest sentences…"></textarea>
+    <div class="rep-label" style="margin-top:16px">Your progress log — what your teacher sees</div>
+    <pre id="record" style="white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:8px 0 0;overflow-wrap:anywhere;max-height:320px;overflow:auto"></pre>
+    <div class="runbar">
+      <button class="run" id="copyRepBtn" type="button">Copy progress log</button>
+      <button class="run ghost" id="printLog" type="button">Print / save as PDF</button>
+      <span class="warn-name" id="nameWarn2" style="align-self:center">Add your name &amp; credit first ↑</span>
+    </div>
+    <p class="prepared" id="prepared"></p>
+    <span class="tts-status" id="ttsStatus" role="status" aria-live="polite"></span>
+  </section>
+  </main>
+
+  <footer>
+    <div class="rql-fresh"><button type="button" id="clearAllBtn">Clear my work / Start fresh</button><span class="fresh-note">Erases your saved work on this device — handy on a shared computer.</span></div>
+    <p class="links"><a href="https://mhs.manasquanschools.org/services/media-center" target="_blank" rel="noopener">Manasquan High School Media Center</a> · Contact Mrs. Edwards for research help (<a href="mailto:aedwards@manasquan.k12.nj.us">aedwards@manasquan.k12.nj.us</a>)</p>
+    <p class="colophon">“The Architect of Inquiry” Research Tools · AI Deputy (prototype) © 2026 Amy Edwards, MLIS, Charles Raffetto Media Center, Manasquan High School · CC BY-SA 4.0 · built with AI assistance (Claude, Anthropic, 2026).</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return (s||"").replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+
+  // ===== shared storage =====
+  var SHARED_KEY="rql_state_v2", MY_KEY="aiDeputy.v1";
+  var BADGES={ ib:{ee:"IB — Extended Essay",english:"IB English Lit — HL Essay",ess:"IB ESS — Individual Investigation",history:"IB History — Historical Investigation",math:"IB Math AA — Exploration",dance:"IB Dance — Dance Investigation",psych:"IB Psychology — Internal Assessment",spanish:"IB Spanish B"}, ap:{seminar:"AP Seminar",research:"AP Research"}, "class":{business:"Class Research — Business/Econ",ela:"Class Research — ELA",math:"Class Research — Math",science:"Class Research — Science",social:"Class Research — Social Studies",stem:"Class Research — STEM/Engineering",arts:"Class Research — Visual & Performing Arts",world:"Class Research — World Languages"} };
+  function workingOn(p){ if(!p||!p.track)return ""; var t=BADGES[p.track]; return (t&&t[p.subj])||""; }
+  function latestQuestion(p){ try{ if(p&&typeof p.current==="number"&&p.versions&&p.versions[p.current]&&typeof p.versions[p.current].text==="string") return p.versions[p.current].text; }catch(e){} return (p&&(p.claim||p.question||p.rq||p.q))||""; }
+  function readStudentName(){ try{ var d=JSON.parse(localStorage.getItem(SHARED_KEY)||"{}"); return (d.student&&d.student.name)||""; }catch(e){ return ""; } }
+  function writeStudentName(n){ try{ var d=JSON.parse(localStorage.getItem(SHARED_KEY)||"{}"); d.student=d.student||{}; d.student.name=n; localStorage.setItem(SHARED_KEY,JSON.stringify(d)); }catch(e){} }
+  var SEED=[
+    { id:"seed-ig", name:"Instagram & teen body image", working:"IB — Extended Essay", archived:false,
+      claim:"Daily Instagram use lowers body-image satisfaction among adolescent girls.",
+      from:"Carried from Question Quest (research question) + Source Hunt (4 sources saved)." },
+    { id:"seed-ai", name:"AI tutoring & test scores", working:"AP Research", archived:false,
+      claim:"AI tutoring chatbots improve standardized test scores for high-school students.",
+      from:"Carried from Question Quest (research question saved)." },
+    { id:"seed-nj", name:"Offshore wind & NJ emissions", working:"IB ESS — Individual Investigation", archived:true,
+      claim:"New Jersey's offshore-wind policy has measurably cut the state's projected carbon emissions.",
+      from:"Carried from Source Hunt (5 sources saved)." }
+  ];
+  function loadAll(){
+    try{ var r=localStorage.getItem(SHARED_KEY); if(r){ var d=JSON.parse(r);
+      if(d&&d.projects&&d.projects.length){ return d.projects.map(function(p){ var w=workingOn(p);
+        return { id:p.id, name:p.name||p.title||p.topic||"Case file", working:w, archived:!!p.archived,
+          claim:latestQuestion(p), from:"Carried from your saved Question Quest / Source Hunt work." }; }); } }
+    }catch(e){}
+    return SEED.slice();
+  }
+  var myData={activeId:null,byProject:{}};
+  function loadMine(){ try{ var r=localStorage.getItem(MY_KEY); if(r){ var d=JSON.parse(r); if(d&&typeof d==="object"){ myData.activeId=d.activeId||null; myData.byProject=d.byProject||{}; } } }catch(e){} }
+  function saveMine(){ myData.activeId=state.id; try{ localStorage.setItem(MY_KEY,JSON.stringify(myData)); }catch(e){} }
+
+  var ALL=loadAll(); loadMine();
+  var state={ id:(ALL.filter(function(p){return !p.archived;})[0]||ALL[0]).id, step:0, verdict:null };
+  function projById(id){ return ALL.filter(function(p){return p.id===id;})[0]; }
+  function proj(){ return projById(state.id)||ALL[0]; }
+  function work(){ if(!myData.byProject[state.id]) myData.byProject[state.id]={}; return myData.byProject[state.id]; }
+  function getW(k){ var w=myData.byProject[state.id]; return (w&&w[k])||""; }
+  function setW(k,v){ work()[k]=v; }
+
+  // ===== steps model =====
+  var STEPS=[
+    { id:"interrogate", label:"Interrogate", sub:"Find the weakest assumption your claim rests on.",
+      tpl:function(c){return 'Here is my claim: "'+c+'"\n\nDon\'t rewrite it and don\'t agree with it. Tell me the single weakest assumption it rests on, and exactly what I would need to check to defend it.';},
+      take:{id:"weak",label:"In one line — the weakest assumption",ph:"e.g. It assumes causation, not just correlation."} },
+    { id:"counter", label:"Counterargument", sub:"Find the strongest point someone who disagrees would make.",
+      tpl:function(c){return 'Here is my claim: "'+c+'"\n\nWhat would a smart, well-informed person who disagrees say — and what is their single strongest point? Don\'t settle the debate for me.';},
+      take:{id:"other",label:"In one line — the strongest opposing point",ph:"e.g. Reverse causation — prior dissatisfaction may drive the use."} },
+    { id:"gap", label:"Find the gap", sub:"Name the one thing your claim leaves unanswered.",
+      tpl:function(c){return 'Here is my claim: "'+c+'"\n\nWhat is one thing this leaves unanswered that a careful reader would immediately ask? Name the gap — don\'t fill it for me.';},
+      take:{id:"gap",label:"In one line — the gap",ph:"e.g. No data separating passive scrolling from active posting."} },
+    { id:"verify", label:"Verify", sub:"Spot a claim the AI made that you must fact-check.",
+      tpl:function(c){return 'What do independent, reliable sources say about this claim: "'+c+'"? List each with a link and a date. Flag anything you are unsure about so I can check it myself. Don\'t tell me it\'s true — show me where to look.';},
+      take:{id:"verify",label:"A claim to fact-check (don't trust it yet)",ph:"e.g. AI cited a 2022 longitudinal study — confirm it exists.",leads:true} }
+  ];
+  function stepDone(s){ return !!(getW(s.take.id)||"").trim(); }
+
+  // ===== nav =====
+  var NAV=[
+    {n:1,name:"Investigator's Pledge",href:"Investigators-Pledge.html",desc:"Take the oath and commit to the Rules of Evidence.",icon:'<path d="M16 3l10 4v8c0 7-4.4 11.5-10 14-5.6-2.5-10-7-10-14V7z"/>'},
+    {n:2,name:"Question Quest",href:"Question-Quest.html",desc:"Sharpen a hunch into a question worth investigating.",icon:'<circle cx="13.5" cy="13.5" r="8.5"/><line x1="19.5" y1="19.5" x2="28" y2="28" stroke-width="4" stroke-linecap="round"/>'},
+    {n:3,name:"Source Hunt",href:"Source-Hunt.html",desc:"Track down credible sources and legally get past the paywalls.",icon:'<rect x="6" y="4" width="15" height="19" rx="2"/><line x1="9.5" y1="9" x2="17.5" y2="9" stroke="#fff" stroke-width="1.6"/><line x1="9.5" y1="12.5" x2="17.5" y2="12.5" stroke="#fff" stroke-width="1.6"/><circle cx="21" cy="21" r="5.5"/><line x1="24.8" y1="24.8" x2="29" y2="29" stroke-width="3" stroke-linecap="round"/>'},
+    {n:4,name:"AI Deputy",href:"",current:true,desc:"Put the AI to work questioning your claim — not answering it for you.",icon:'<path d="M 16 3 L 19 11.87 L 28.36 11.98 L 20.85 17.58 L 23.64 26.52 L 16 21.1 L 8.36 26.52 L 11.15 17.58 L 3.64 11.98 L 13 11.87 Z"/>'}
+  ];
+  (function(){
+    var g=$("navgrid");
+    NAV.forEach(function(t){
+      var cur=t.current, el=document.createElement(cur?"div":"a");
+      el.className="navcell"+(cur?" current":"");
+      if(!cur){ el.href=t.href; el.addEventListener("click",function(){ try{saveAll();}catch(e){} }); } else { el.setAttribute("aria-current","page"); }
+      el.innerHTML='<svg class="nicon" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="1.5">'+t.icon+'</g>'+
+        '<circle cx="'+(t.n===2||t.n===3?23:16)+'" cy="'+(t.n===2?13.5:t.n===3?21:15)+'" r="6.5" fill="#fff"/>'+
+        '<text x="'+(t.n===2||t.n===3?23:16)+'" y="'+(t.n===2?17.5:t.n===3?25:19)+'" text-anchor="middle" font-size="9" font-weight="700" font-family="Segoe UI,system-ui,sans-serif" fill="'+(cur?'var(--signal)':'#0B7C8C')+'">'+t.n+'</text></svg>'+
+        '<span class="nname">'+esc(t.name)+'</span><span class="ndesc">'+esc(t.desc)+'</span>';
+      g.appendChild(el);
+    });
+  })();
+
+  // ===== case-file tabs + archive =====
+  var tabs=$("cfTabs");
+  function activeProjects(){ return ALL.filter(function(p){return !p.archived;}); }
+  function archivedProjects(){ return ALL.filter(function(p){return p.archived;}); }
+  function renderTabs(){
+    tabs.innerHTML="";
+    activeProjects().forEach(function(f){
+      var b=document.createElement("button");
+      b.className="cf-tab"; b.type="button"; b.setAttribute("aria-pressed",f.id===state.id?"true":"false");
+      b.innerHTML='<span class="nm">'+esc(f.name)+'</span><span class="mt">'+esc(f.working||"from your saved work")+'</span>';
+      b.addEventListener("click",function(){ selectFile(f.id); });
+      tabs.appendChild(b);
+    });
+  }
+  function renderArchived(){
+    var arch=archivedProjects(), wrap=$("projArchive"), list=$("archivedList"), tog=$("toggleArchived");
+    if(!arch.length){ wrap.hidden=true; return; }
+    wrap.hidden=false; tog.textContent="Archived ("+arch.length+") "+(list.hidden?"▸":"▾");
+    list.innerHTML="";
+    arch.forEach(function(p){
+      var row=document.createElement("div"); row.className="arch-item";
+      row.innerHTML='<span><span class="an">'+esc(p.name)+'</span> <span class="am">'+esc(p.working||"")+'</span></span>';
+      var btn=document.createElement("button"); btn.className="arch-open"; btn.type="button"; btn.textContent="Open here";
+      btn.addEventListener("click",function(){ selectFile(p.id); toast("Opened an archived project — it stays archived in your other tools"); });
+      row.appendChild(btn); list.appendChild(row);
+    });
+  }
+  $("toggleArchived").addEventListener("click",function(){ var l=$("archivedList"); l.hidden=!l.hidden; this.setAttribute("aria-expanded",l.hidden?"false":"true"); renderArchived(); });
+
+  function selectFile(id){
+    if(state.loaded && id!==state.id){ saveAll(); }
+    state.id=id; state.step=0; state.loaded=true;
+    Array.prototype.forEach.call(tabs.children,function(c){ c.setAttribute("aria-pressed","false"); });
+    var at=activeProjects(); for(var i=0;i<at.length;i++){ if(at[i].id===id && tabs.children[i]) tabs.children[i].setAttribute("aria-pressed","true"); }
+    var p=proj(); var w=myData.byProject[id]||{};
+    $("cfFrom").textContent=p.from||"";
+    $("claim").value=(w.claim!=null&&w.claim!=="")?w.claim:(p.claim||"");
+    $("evneed").value=w.evneed||""; $("reflect").value=w.reflect||"";
+    $("aiName").value=w.aiName||""; $("aiVer").value=w.aiVer||"";
+    setUse(w.aiUse||"", true);
+    setVerdict(w.verdict||null,true);
+    var wo=$("workingon"); if(wo) wo.textContent=p.working||"—";
+    onClaimInput();
+    showStep(0);
+    renderAll();
+  }
+
+  // ===== claim guard =====
+  function onClaimInput(){
+    setW("claim",$("claim").value);
+    var v=$("claim").value.trim().toLowerCase(), g=$("guard");
+    if(/^(write|give me|list|summarize|draft|make me|do my)\b/.test(v)){ g.className="flag bad show"; $("guardText").innerHTML="That reads like an <b>answer-key</b> request — it asks AI to hand you the product. State it as <b>your own claim or question</b>, then let the pushing moves challenge it."; }
+    else if(v.length>8){ g.className="flag ok show"; $("guardText").innerHTML="Good — that's your own thinking. Now work the moves below."; }
+    else { g.className="flag"; }
+    if(state.cardStep!=null) refreshPrompt();
+    renderAll();
+  }
+  $("claim").addEventListener("input",onClaimInput);
+
+  // ===== stepper =====
+  var stepperEl=$("stepper");
+  function renderStepper(){
+    stepperEl.innerHTML="";
+    STEPS.forEach(function(s,i){
+      var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab");
+      var done=stepDone(s);
+      b.className="step"+(done?" done":"");
+      b.setAttribute("aria-current",i===state.step?"true":"false");
+      b.innerHTML='<span class="n">'+(done?"✓":(i+1))+'</span> '+esc(s.label);
+      b.addEventListener("click",function(){ showStep(i); });
+      stepperEl.appendChild(b);
+    });
+    var done=STEPS.filter(stepDone).length;
+    var pr=document.createElement("span"); pr.className="progress"; pr.textContent=done+" of 4 · min. 3";
+    stepperEl.appendChild(pr);
+  }
+
+  function showStep(i){
+    state.step=i; state.cardStep=i;
+    var s=STEPS[i], claim=$("claim").value.trim()||"(type your claim above)";
+    var card=$("stepcard");
+    var leadsHtml = s.take.leads ? (
+      '<div class="leadrow"><input type="url" id="lead1" placeholder="Where I’ll check #1 — link to a real source"><input type="url" id="lead2" placeholder="Where I’ll check #2 — better or original coverage"></div>') : '';
+    card.innerHTML=
+      '<div class="movehd">'+esc(s.label)+'</div><div class="movesub">'+esc(s.sub)+'</div>'+
+      '<div class="promptbox"><div class="pb-head"><span>Copy into your chatbot</span><button class="copybtn" id="copyBtn" type="button">Copy prompt</button></div><div class="pb-body" id="pbBody"></div></div>'+
+      '<label class="fl" style="margin-top:14px" for="reply">Paste the deputy’s reply <span class="sub">(your proof of use — saved to your interrogation log, timestamped)</span></label>'+
+      '<textarea id="reply" placeholder="Paste just this move’s reply here."></textarea>'+
+      '<label class="fl" style="margin-top:14px" for="take">'+esc(s.take.label)+'</label>'+
+      '<textarea id="take" placeholder="'+esc(s.take.ph)+'" style="min-height:52px"></textarea>'+
+      leadsHtml+
+      '<div class="stepnav"><button class="nb" id="prevBtn" type="button">← Back</button><button class="nb prim" id="nextStepBtn" type="button">Next move →</button><span class="saved" id="savedMsg"></span></div>';
+    // fill values
+    $("pbBody").textContent=s.tpl(claim);
+    $("reply").value=getW("reply_"+s.id);
+    $("take").value=getW(s.take.id);
+    if(s.take.leads){ $("lead1").value=getW("lead1"); $("lead2").value=getW("lead2"); }
+    // wire
+    $("copyBtn").addEventListener("click",function(){ var txt=$("pbBody").textContent, btn=this;
+      function ok(){ btn.textContent="Copied ✓"; btn.classList.add("done"); toast("Prompt copied — paste it into your chatbot"); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(function(){ selText($("pbBody")); }); } else selText($("pbBody")); });
+    $("reply").addEventListener("input",function(){ var v=this.value; setW("reply_"+s.id,v); if(v.trim()&&!getW("ts_"+s.id)){ setW("ts_"+s.id,stamp()); setW("tsms_"+s.id,Date.now()); } markSaved(); renderAll(); });
+    $("take").addEventListener("input",function(){ setW(s.take.id,this.value); markSaved(); renderAll(); });
+    if(s.take.leads){ ["lead1","lead2"].forEach(function(id){ $(id).addEventListener("input",function(){ setW(id,this.value); markSaved(); renderAll(); }); }); }
+    $("prevBtn").addEventListener("click",function(){ showStep((i+STEPS.length-1)%STEPS.length); });
+    $("nextStepBtn").addEventListener("click",function(){ showStep((i+1)%STEPS.length); });
+    renderStepper();
+  }
+  function refreshPrompt(){ var s=STEPS[state.cardStep]; if(s&&$("pbBody")) $("pbBody").textContent=s.tpl($("claim").value.trim()||"(type your claim above)"); }
+  function markSaved(){ var m=$("savedMsg"); if(m){ m.textContent="✓ Saved"; } saveAll(); renderStepper(); }
+  function selText(el){ try{var r=document.createRange();r.selectNodeContents(el);var sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast("Select all, then copy");}catch(e){} }
+  function stamp(){ var d=new Date(); try{return d.toLocaleString();}catch(e){return ""+d;} }
+
+  // ===== verdict =====
+  var vEl=$("verdicts");
+  function setVerdict(v,silent){
+    state.verdict=v; setW("verdict",v||"");
+    Array.prototype.forEach.call(vEl.children,function(c){c.setAttribute("aria-pressed",c.dataset.v===v?"true":"false");});
+    var pv=$("pvVerdict"), rep=$("report"); rep.className="report"+(v?(" v-"+v):"");
+    if(v){ var b=vEl.querySelector('[data-v="'+v+'"]'); var gly=v==="good"?"✓":v==="mid"?"!":"✕"; pv.className="verdict "+v; pv.textContent=gly+" "+(b?b.dataset.label:""); }
+    else { pv.className="verdict"; pv.textContent="No verdict yet"; }
+    if(!silent){ saveAll(); renderAll(); }
+  }
+  Array.prototype.forEach.call(vEl.children,function(b){ b.addEventListener("click",function(){ setVerdict(b.dataset.v); }); });
+
+  // ===== credit mad-lib =====
+  function setUse(u,silent){ setW("aiUse",u||"");
+    Array.prototype.forEach.call(document.querySelectorAll(".usechip"),function(c){ c.setAttribute("aria-pressed",c.dataset.use===u?"true":"false"); });
+    if(!silent){ saveAll(); renderAll(); } }
+  Array.prototype.forEach.call(document.querySelectorAll(".usechip"),function(c){
+    c.addEventListener("click",function(){ setUse(c.dataset.use); });
+    c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setUse(c.dataset.use); } });
+  });
+  ["aiName","aiVer"].forEach(function(id){ $(id).addEventListener("input",function(){ setW(id,this.value); saveAll(); renderAll(); }); });
+  function creditDateStr(){ var ms=[]; STEPS.forEach(function(s){ var m=getW("tsms_"+s.id); if(m) ms.push(+m); }); function d(x){ try{return new Date(x).toLocaleDateString();}catch(e){return "";} } if(!ms.length) return d(Date.now()); ms.sort(function(a,b){return a-b;}); var f=d(ms[0]), l=d(ms[ms.length-1]); return f===l?f:(f+"–"+l); }
+  function creditStr(){ var n=($("aiName").value||"").trim(); if(!n) return ""; var v=($("aiVer").value||"").trim(); var u=getW("aiUse"); return n+(v?(" ("+v+")"):"")+(u?(", used to "+u):"")+", "+creditDateStr(); }
+  function creditOK(){ return !!(($("aiName").value||"").trim()) && !!getW("aiUse"); }
+
+  // ===== render report + record + next move =====
+  function setV(id,val,empty){ var el=$(id); if(!el)return; if(val&&(""+val).trim()){el.textContent=val;el.classList.remove("empty");} else {el.textContent=empty;el.classList.add("empty");} }
+  function chk(id,done){ var el=$(id); if(el){ var base=el.getAttribute("data-base")||el.textContent.replace(" ✓",""); el.setAttribute("data-base",base); el.innerHTML=esc(base)+(done?' <span class="chk">✓</span>':''); } }
+  function renderReport(){
+    setV("pvClaim",$("claim").value,"Pick a case file above");
+    setV("pvWeak",getW("weak"),"— Interrogate —");
+    setV("pvOther",getW("other"),"— Counterargument —");
+    setV("pvGap",getW("gap"),"— Find the gap —");
+    setV("pvVerify",getW("verify"),"— Verify —");
+    chk("rkWeak",!!getW("weak")); chk("rkOther",!!getW("other")); chk("rkGap",!!getW("gap")); chk("rkVerify",!!getW("verify"));
+    var cs=creditStr(); setV("pvCredit",cs,"— sign it below —");
+    var box=$("pvLeads"); box.innerHTML="";
+    [["lead1","Check #1"],["lead2","Check #2"]].forEach(function(p){ var u=getW(p[0]); if(u&&u.trim()){ var a=document.createElement("a"); a.className="lead-pill"; a.href=u; a.target="_blank"; a.rel="noopener"; a.textContent=p[1]+" ↗"; box.appendChild(a); } });
+    // credit out + auto date from actual exchange day(s)
+    var ad=$("autoDate"); if(ad) ad.textContent="📅 "+creditDateStr()+" (auto)";
+    var co=$("creditOut"); if(cs){ co.textContent="→ "+cs; co.classList.remove("empty"); } else { co.textContent="Fill the blanks above — your credit line builds here."; co.classList.add("empty"); }
+  }
+  function renderNext(){
+    var gap=getW("gap");
+    var pc=$("pvChase"); if(gap&&gap.trim()){ pc.textContent=gap; pc.classList.remove("empty"); } else { pc.textContent="Name the gap in Step 2 (Find the gap) and it appears here."; pc.classList.add("empty"); }
+    var c=$("carry"); c.innerHTML=""; var items=[];
+    if(state.verdict){ var b=vEl.querySelector('[data-v="'+state.verdict+'"]'); items.push("Verdict: "+(b?b.dataset.label:state.verdict)); }
+    if(getW("gap")) items.push("Gap named"); if(getW("lead1")) items.push("Lead #1 traced"); if(getW("lead2")) items.push("Lead #2 traced");
+    if(!items.length) items.push("Finish your report to carry evidence forward");
+    items.forEach(function(t){ var s=document.createElement("span"); s.className="c"; s.textContent=t; c.appendChild(s); });
+  }
+  function logText(){ var out=[]; STEPS.forEach(function(s){ var r=(getW("reply_"+s.id)||"").trim(); if(!r) return; var ts=getW("ts_"+s.id)||""; var pr=s.tpl($("claim").value.trim()||"(claim)"); out.push("["+ts+"]  YOU ("+s.label+"):\n"+pr+"\n\nDEPUTY:\n"+r); }); return out.length?out.join("\n\n———\n\n"):"(no exchanges logged yet)"; }
+  function recordText(){
+    var p=proj(), b=state.verdict?vEl.querySelector('[data-v="'+state.verdict+'"]').dataset.label:"undecided";
+    var leads=[getW("lead1"),getW("lead2")].filter(function(x){return x&&x.trim();}).join(", ");
+    var nm=($("nm")&&$("nm").value.trim())||"";
+    return [
+      "AI Deputy — Progress Log","",
+      "Student: "+(nm||"(add your name)"),
+      "Project: "+(p.name||"—"),
+      "Working on: "+(p.working||"—"),
+      "Exported: "+stamp()+" (times are device-local)","",
+      "DEPUTY'S REPORT",
+      "Claim on the table: "+($("claim").value||"—"),
+      "Verdict: "+b,
+      "Deputy credited: "+(creditStr()||"—"),
+      "The weak spot: "+(getW("weak")||"—"),
+      "The other side: "+(getW("other")||"—"),
+      "The gap: "+(getW("gap")||"—"),
+      "Claims to fact-check: "+(getW("verify")||"—")+(leads?("  [sources: "+leads+"]"):""),"",
+      "NEXT MOVE",
+      "Chasing: "+(getW("gap")||"—"),
+      "Evidence needed: "+($("evneed").value||"—"),"",
+      "REFLECTION",($("reflect").value||"—"),"",
+      "INTERROGATION LOG (proof of use)",logText(),"",
+      "Prepared by "+(nm||"(name)")+" — AI Deputy",
+      "© 2026 Amy Edwards, MLIS | Charles Raffetto Media Center"
+    ].join("\n");
+  }
+  function renderRecord(){ var r=$("record"); if(r) r.textContent=recordText(); var pr=$("prepared"); if(pr) pr.textContent=(nameOK()&&creditOK())?("Prepared by "+$("nm").value.trim()+" — AI Deputy"):""; }
+  function renderAll(){ renderReport(); renderNext(); renderRecord(); }
+
+  // ===== name, save, required, buttons =====
+  function nameOK(){ return !!(($("nm")&&$("nm").value.trim())||""); }
+  function warn(show){ ["nameWarn","nameWarn2"].forEach(function(id){ var w=$(id); if(w) w.style.display=show?"inline":"none"; }); }
+  function saveAll(){ try{ var n=$("nm"); if(n){ writeStudentName(n.value.trim()); } var w=work();
+    w.claim=$("claim").value; w.evneed=$("evneed").value; w.reflect=$("reflect").value;
+    w.aiName=$("aiName").value; w.aiVer=$("aiVer").value; w.verdict=state.verdict;
+    saveMine(); }catch(e){} }
+  (function(){ var n=$("nm"); if(!n)return; n.value=readStudentName(); n.addEventListener("input",function(){ writeStudentName(n.value.trim()); if(nameOK())warn(false); renderRecord(); }); })();
+  $("evneed").addEventListener("input",function(){ setW("evneed",this.value); saveAll(); renderNext(); renderRecord(); });
+  $("reflect").addEventListener("input",function(){ setW("reflect",this.value); saveAll(); renderRecord(); });
+  $("copyRepBtn").addEventListener("click",function(){ if(!nameOK()||!creditOK()){ warn(true); toast(nameOK()?"Credit your deputy first (required)":"Add your name first"); return; }
+    var L=recordText(); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(L).then(function(){toast("Progress log copied");}).catch(function(){toast("Copy unavailable here");}); } else toast("Copy unavailable here"); });
+  $("printLog").addEventListener("click",function(){ if(!nameOK()||!creditOK()){ warn(true); toast(nameOK()?"Credit your deputy first (required)":"Add your name first"); return; } try{ window.print(); }catch(e){} });
+  $("nextBtn").addEventListener("click",function(){ toast("Mockup — this would open Log the Evidence with your gap and leads attached"); });
+  $("clearAllBtn").addEventListener("click",function(){
+    if(!window.confirm("Start fresh?\n\nThis permanently erases your saved work — your name, projects, questions, reflections, and reading preferences — across all the research tools on THIS browser and device. Use it on a shared computer when you're done. This can't be undone.")) return;
+    ["rql_state_v2","rql_state_v1","rql_a11y_v1","pledge.v1","sourceHunt.v3","sourceHunt.v2","aiDeputy.v1"].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
+    try{ location.reload(); }catch(e){} });
+  window.addEventListener("beforeunload",function(){ try{saveAll();}catch(e){} });
+
+  function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("show");},2500); }
+
+  // ===== read-aloud =====
+  var synth=("speechSynthesis" in window)?window.speechSynthesis:null, speaking=null;
+  function stopTTS(){ if(synth)synth.cancel(); if(speaking){speaking.setAttribute("aria-pressed","false"); speaking=null;} $("ttsStatus").textContent=""; }
+  Array.prototype.forEach.call(document.querySelectorAll(".listen"),function(btn){
+    btn.addEventListener("click",function(){ if(speaking===btn){ stopTTS(); return; } stopTTS();
+      if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){ $("ttsStatus").textContent="Read-aloud isn't available in this browser. Try Chrome or Edge."; return; }
+      var t=$(btn.getAttribute("data-target")); if(!t)return;
+      var u=new SpeechSynthesisUtterance(t.textContent); u.lang="en-US";
+      u.onend=function(){ btn.setAttribute("aria-pressed","false"); $("ttsStatus").textContent=""; if(speaking===btn)speaking=null; };
+      btn.setAttribute("aria-pressed","true"); speaking=btn; $("ttsStatus").textContent="Reading aloud…"; synth.speak(u);
+    });
+  });
+
+  // ===== date =====
+  (function(){ var d=new Date(), ds; try{ds=d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}catch(e){ds="today";} $("autoDate").textContent="📅 "+ds+" (auto)"; })();
+
+  // ===== boot =====
+  renderTabs(); renderArchived();
+  var startId=(myData.activeId&&projById(myData.activeId)&&!projById(myData.activeId).archived)?myData.activeId:(activeProjects()[0]||ALL[0]).id;
+  // seed a demo for the default project if empty (complete-at-rest)
+  (function(){ var w=myData.byProject[startId]; if(!w||!Object.keys(w).length){ myData.byProject[startId]={
+      reply_interrogate:"The weakest assumption is causality — you're treating a correlation as if Instagram use causes lower satisfaction. To defend it you'd need a longitudinal design. (Verify specific studies yourself.)",
+      ts_interrogate:stamp(), tsms_interrogate:Date.now(), weak:"It assumes causation, not just correlation.",
+      aiName:"ChatGPT", aiVer:"GPT-4o", aiUse:"pressure-test my claim" }; } })();
+  selectFile(startId);
+})();
+</script>
+</body>
+</html>
